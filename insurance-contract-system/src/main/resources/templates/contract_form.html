@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>契約登録画面</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<!-- 动态判断，如果在List页面中点击新规按钮则显示“契约登录”，如果在List页面中点击的是编辑按钮则显示“契约编辑” -->
+<h2 th:text="${contract.id == null }?'契約登録画面':'契約編集画面'"></h2>
+<!--在List页面中点击新规按钮后所用的form -->
+<form th:if="${contract.id == null}"
+      th:action="@{/contracts/create}"
+      th:object="${contract}" method="post">
+    <table>
+    <tr>
+        <td><label for="contractName">契約者名：</label></td>
+        <td>
+            <input type="text" th:field="*{contractName}" id="contractName"/>
+            <!--契約者名如果为空，显示验证错误提示-->
+            <span th:if="${#fields.hasErrors('contractName')}" class="error" th:errors="*{contractName}">入力エラー</span>
+        </td>
+    </tr>
+    <tr>
+        <td><label for="contractType">契約種類：</label></td>
+        <td>
+            <select th:field="*{contractType}" id="contractType">
+            <option value="医療保険">医療保険</option>
+            <option value="自動車保険">自動車保険</option>
+            <option value="生命保険">生命保険</option>
+            </select>
+            <!--契約类型如果为空，显示验证错误提示-->
+            <span th:if="${#fields.hasErrors('contractType')}" class="error" th:errors="*{contractType}"></span>
+        </td>
+    </tr>
+    <tr>
+        <td><label for="starDate">契約開始日：</label></td>
+        <td>
+            <input type="date" th:field="*{contractStarDate}" id="starDate"/>
+            <!--契約开始日如果为空，显示验证错误提示-->
+            <span th:if="${#fields.hasErrors('contractStarDate')}" class="error" th:errors="*{contractStarDate}"></span>
+        </td>
+    </tr>
+    <tr>
+        <td><label for="endDate">契約終了日：</label></td>
+        <td>
+            <input type="date" th:field="*{contractEndDate}" id="endDate">
+            <!--契約结束日如果为空，显示验证错误提示-->
+            <span th:if="${#fields.hasErrors('contractEndDate')}" class="error" th:errors="*{contractEndDate}"></span>
+        </td>
+    </tr>
+    <tr>
+        <td><button type="submit">登録</button></td>
+        <td></td>
+    </tr>
+    </table>
+</form>
+<!-- 在List页面中点击编辑按钮后所用的form  -->
+<!--th:action动态生成表单提交地址,th:object绑定整个表单对应的 Java 对象,th:with定义局部变量-->
+<form th:if="${contract.id != null}"
+      th:action="@{'/contracts/' + ${contract.id} +'/edit'}"
+      th:object="${contract}"
+      th:with="id=${contract.id}" method="post">
+    <table>
+        <tr>
+            <!--for="edit_contractName"  id="edit_contractName"   两个一致-->
+            <td><label for="edit_contractName">契約者名：</label></td>
+            <td>
+                <input type="text" th:field="*{contractName}" id="edit_contractName"/>
+                <!--契約者名如果为空，显示验证错误提示-->
+                <span th:if="${#fields.hasErrors('contractName')}" th:errors="*{contractName}" class="error"></span>
+            </td>
+        </tr>
+        <tr>
+            <td><label for="edit_contractType">契約種類：</label></td>
+            <td>
+                <select th:field="*{contractType}" id="edit_contractType">
+                <option value="医療保険">医療保険</option>
+                <option value="自動車保険">自動車保険</option>
+                <option value="生命保険">生命保険</option>
+                </select>
+                <!--契約类型如果为空，显示验证错误提示-->
+                <span th:if="${#fields.hasErrors('contractType')}" th:errors="*{contractType}" class="error"></span>
+            </td>
+        </tr>
+        <tr>
+            <td><label for="edit_starDate">契約開始日：</label></td>
+            <td>
+                <input type="date" th:field="*{contractStarDate}" id="edit_starDate"/>
+                <!--契約开始日如果为空、或者开始日晚于结束日，显示验证错误提示-->
+                <span th:if="${#fields.hasErrors('contractStarDate')}" th:errors="*{contractStarDate}" class="error"></span>
+            </td>
+        </tr>
+        <tr>
+            <td><label for="edit_endDate">契約終了日：</label></td>
+            <td>
+                <input type="date" th:field="*{contractEndDate}" id="edit_endDate">
+                <!--契約结束日如果为空，显示验证错误提示-->
+                <span th:if="${#fields.hasErrors('contractEndDate')}" th:errors="*{contractEndDate}" class="error"></span>
+            </td>
+        </tr>
+        <tr>
+            <td><button type="submit">登録</button></td>
+            <td></td>
+        </tr>
+    </table>
+</form>
+<p><a th:href="@{'/contracts'(type=${selectedType})}">←←←契約一覧画面に戻る</a></p>
+</body>
+</html>

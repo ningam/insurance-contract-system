@@ -1,0 +1,35 @@
+body{
+    font-family: Arial;margin:20px;
+}
+
+table{
+    border-collapse: collapse;
+    width: 75%;
+    margin-top: 10px;
+}
+
+th,td{
+    border: 1px solid #CCC;
+    padding: 8px;
+    text-align: center;
+}
+
+th{
+    background-color: #f2f2f2;
+}
+
+select,button{
+    padding: 5px;
+    margin-right: 10px;
+}
+
+.error {
+    color: red;
+    font-size: 0.9em;
+    margin-left: 5px;
+}
+
+.active-page {
+    font-weight: bold;
+    color: blue;
+}

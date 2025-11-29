@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>保险契约詳しい画面</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <h2>保险契约詳しい</h2>
+    <table>
+        <tr>
+            <th>ID</th><td th:text="${contract.id}"></td>
+        </tr>
+        <tr>
+            <th>契約者名</th><td th:text="${contract.contractName}"></td>
+        </tr>
+        <tr>
+            <th>保険種類</th><td th:text="${contract.contractType}"></td>
+        </tr>
+        <tr>
+            <th>開始日</th><td th:text="${contract.contractStarDate}"></td>
+        </tr>
+        <tr>
+            <th>終了日</th><td th:text="${contract.getContractEndDate()}"></td>
+        </tr>
+    </table>
+    <br>
+        <a th:href="@{'/contracts'(page=${currentPage}, type=${selectedType})}">契約一覧に戻る</a>
+</body>
+</html>

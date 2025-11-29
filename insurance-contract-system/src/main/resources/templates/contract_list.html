@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>保险契约一览画面</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <h2>保险契约一览</h2>
+    <table>
+        <tr>
+            <td>
+                <form method="get" action="/contracts">
+                    <label for="type">保険種類：</label>
+                    <select name="type" id="type">
+                        <option value="" th:selected="${selectedType==''}">--全て--</option>
+                        <option value="医療保険" th:selected="${selectedType=='医療保険'}">医療保険</option>
+                        <option value="自動車保険" th:selected="${selectedType=='自動車保険'}">自動車保険</option>
+                        <option value="生命保険" th:selected="${selectedType=='生命保険'}">生命保険</option>
+                    </select>
+                    <button type="submit">絞り込み</button>
+                </form>
+            </td>
+            <td>
+                <form th:action="@{/contracts/create}" method="get" >
+                    <button type="submit">新規契約登録</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>契約者名</th>
+                <th>保険種類</th>
+                <th>開始日</th>
+                <th>終了日</th>
+                <th>详细</th>
+                <th>編集</th>
+                <th>删除</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="contracts:${contract}">
+                <!--数据库中数据id-->
+                <td th:text="${contracts.id}"></td>
+                <!--契约者名称，可以点击契约者名字进入详细画面-->
+                <td>
+                    <!--
+                    <a th:href="@{${selectedType != null and selectedType !=''}?
+                               '/contracts/' + ${contracts.id} + '?type=' + ${selectedType} :
+                               '/contracts/' + ${contracts.id}}"
+                               th:text="${contracts.contractName}"></a>
+                    -->
+                    <!--在 th:href="@{}中：用路径变量 {} + 参数映射 (key=value)-->
+                    <a th:href="@{/contracts/{id}(id=${contracts.id},page=${currentPage},type=${selectedType})}"
+                       th:text="${contracts.contractName}">
+                    </a>
+                </td>
+                <!--契约类型-->
+                <td th:text="${contracts.contractType}"></td>
+                <!--契约开始日期-->
+                <td th:text="${contracts.contractStarDate}"></td>
+                <!--契约结束日期-->
+                <td th:text="${contracts.contractEndDate}"></td>
+                <!--进入详细画面-->
+                <td>
+                    <!--在 th:href="@{}中：用路径变量 {} + 参数映射 (key=value)-->
+                    <a th:href="@{/contracts/{id}(id=${contracts.id},page=${currentPage},type=${selectedType})}"
+                       th:text="${contracts.contractName}">
+                    </a>
+                </td>
+                <!--进入编辑画面-->
+                <td>
+                    <a th:href="@{'/contracts/'+${contracts.id}+'/edit' + '?type='+${selectedType}}">編集</a>
+                </td>
+                <!--这是删除的Get方法，不安全，已经不用：
+                <td><a th:href="@{'/contracts/' + ${contracts.id}+'/delete'}">删除</a></td> -->
+                <!--下面是删除的POST方法，安全可靠-->
+                <td>
+                    <form th:action="@{'/contracts/' + ${contracts.id} + '/delete'}"
+                          method="post" onsubmit="return confirmDelete();"> <!--调用JS部分中的方法-->
+                        <button type="submit">删除</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <!--以下为分页导航开始-->
+    <div style="margin-top: 20px">
+        <!--显示当前页和总页数-->
+        <span>ページ：[[${currentPage + 1}]] / [[${totalPages}]]：</span>
+        <!--上一页按钮：仅当当前页>0时显示-->
+        <a th:if="${currentPage>0}"
+           th:href="@{'/contracts'(page=${currentPage - 1},type=${selectedType})}">前へ</a>
+        <!--显示所有页码，按钮循环-->
+        <span th:each="i : ${#numbers.sequence(0,totalPages - 1)}"
+              style="margin: 0 5px;"
+              th:classappend="${i == currentPage} ? 'active-page'">
+              <!-- i为当前页 -->
+              <span th:if="${i == currentPage}"
+                    style="font-weight:bold; text-decoration:underline;">[[${i + 1}]]
+              </span>
+            <!-- i为其他页，可点击跳转 -->
+            <a th:if="${i != currentPage}"
+               th:href="@{'/contracts'(page=${i}, type=${selectedType})}">[[${i + 1}]]
+            </a>
+        </span>
+        <!-- 下一页按钮：仅在未到最后页时显示 -->
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{'/contracts'(page=${currentPage + 1}, type=${selectedType})}"
+           style="margin-left: 10px;">次へ</a>
+    </div>
+    <!--分页导航结束-->
+
+</body>
+<!--以下为js程序 -->
+<script>
+    function confirmDelete(){
+        return confirm("本当に削除しますか？");
+    }
+</script>
+<!--以上为js程序 -->
+
+
+</html>
