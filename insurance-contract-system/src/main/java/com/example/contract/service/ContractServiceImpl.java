@@ -21,11 +21,11 @@ public class ContractServiceImpl implements ContractService{
     }
 
     @Override
-    public Page<Contract> getContractsByType(String type, Pageable pageable){
-        if(type==null || type.trim().isEmpty()){
+    public Page<Contract> getContractsByType(String selectedType, Pageable pageable){
+        if(selectedType==null || selectedType.trim().isEmpty()){
             return contractRepository.findAll(pageable);
         }
-        return contractRepository.findByContractType(type, pageable);
+        return contractRepository.findByContractType(selectedType, pageable);
     }
     @Override
     public Contract getContractById(Integer id) {
