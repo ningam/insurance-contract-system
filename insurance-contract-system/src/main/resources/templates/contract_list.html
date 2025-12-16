@@ -11,6 +11,7 @@
         <tr>
             <td>
                 <form method="get" action="/contracts">
+                    <!--原有的保险种类的筛选-->
                     <label for="type">保険種類：</label>
                     <select name="type" id="type">
                         <option value="" th:selected="${selectedType==''}">--全て--</option>
@@ -18,6 +19,16 @@
                         <option value="自動車保険" th:selected="${selectedType=='自動車保険'}">自動車保険</option>
                         <option value="生命保険" th:selected="${selectedType=='生命保険'}">生命保険</option>
                     </select>
+                    <!--新增：契约者名筛选，部分一致-->
+                    <label for="name">契約者名：</label>
+                    <input type="text" id="name" name="name" th:value="${searchName}" placeholder="部分一致検索"/>
+                    <!--新增：契约开始日筛选from-->
+                    <label for="startFrom">開始日</label>
+                    <input type="date" id="startFrom" name="startFrom" th:value="${startFrom}"/>
+                    <!--新增：契约结束日筛选to-->
+                    <label for="endTo">終了日</label>
+                    <input type="date" id="endTo" name="endTo" th:value="${endTo}"/>
+
                     <button type="submit">絞り込み</button>
                 </form>
             </td>
@@ -47,12 +58,6 @@
                 <td th:text="${contracts.id}"></td>
                 <!--契约者名称，可以点击契约者名字进入详细画面-->
                 <td>
-                    <!--
-                    <a th:href="@{${selectedType != null and selectedType !=''}?
-                               '/contracts/' + ${contracts.id} + '?type=' + ${selectedType} :
-                               '/contracts/' + ${contracts.id}}"
-                               th:text="${contracts.contractName}"></a>
-                    -->
                     <!--在 th:href="@{}中：用路径变量 {} + 参数映射 (key=value)-->
                     <a th:href="@{/contracts/{id}(id=${contracts.id},page=${currentPage},type=${selectedType})}"
                        th:text="${contracts.contractName}">
