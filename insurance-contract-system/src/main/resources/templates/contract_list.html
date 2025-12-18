@@ -24,10 +24,10 @@
                     <input type="text" id="name" name="name" th:value="${searchName}" placeholder="部分一致検索"/>
                     <!--新增：契约开始日筛选from-->
                     <label for="startFrom">開始日</label>
-                    <input type="date" id="startFrom" name="startFrom" th:value="${startFrom}"/>
+                    <input type="date" id="startFrom" name="startFrom" th:value="${searchStart}"/>
                     <!--新增：契约结束日筛选to-->
                     <label for="endTo">終了日</label>
-                    <input type="date" id="endTo" name="endTo" th:value="${endTo}"/>
+                    <input type="date" id="endTo" name="endTo" th:value="${searchEnd}"/>
 
                     <button type="submit">絞り込み</button>
                 </form>
@@ -96,9 +96,13 @@
     <div style="margin-top: 20px">
         <!--显示当前页和总页数-->
         <span>ページ：[[${currentPage + 1}]] / [[${totalPages}]]：</span>
-        <!--上一页按钮：仅当当前页>0时显示-->
+        <!--上一页按钮：仅当当前页>0时显示;并且所有的条件都要带回，不然点击完上页按钮后，变成所有条件检索 ---->
         <a th:if="${currentPage>0}"
-           th:href="@{'/contracts'(page=${currentPage - 1},type=${selectedType})}">前へ</a>
+           th:href="@{'/contracts'(page=${currentPage - 1},
+                                   type=${selectedType},
+                                   name=${searchName},
+                                   startFrom=${searchStart},
+                                   endTo=${searchEnd})}">前へ</a>
         <!--显示所有页码，按钮循环-->
         <span th:each="i : ${#numbers.sequence(0,totalPages - 1)}"
               style="margin: 0 5px;"
@@ -109,12 +113,20 @@
               </span>
             <!-- i为其他页，可点击跳转 -->
             <a th:if="${i != currentPage}"
-               th:href="@{'/contracts'(page=${i}, type=${selectedType})}">[[${i + 1}]]
+               th:href="@{'/contracts'(page=${i},
+                                       type=${selectedType},
+                                       name=${searchName},
+                                       startFrom=${searchStart},
+                                       endTo=${searchEnd})}">[[${i + 1}]]
             </a>
         </span>
-        <!-- 下一页按钮：仅在未到最后页时显示 -->
+        <!-- 下一页按钮：仅在未到最后页时显示;并且所有的条件都要带回，不然点击完下页按钮后，变成所有条件检索 -->
         <a th:if="${currentPage < totalPages - 1}"
-           th:href="@{'/contracts'(page=${currentPage + 1}, type=${selectedType})}"
+           th:href="@{'/contracts'(page=${currentPage + 1},
+                                   type=${selectedType},
+                                   name=${searchName},
+                                   startFrom=${searchStart},
+                                   endTo=${searchEnd})}"
            style="margin-left: 10px;">次へ</a>
     </div>
     <!--分页导航结束-->

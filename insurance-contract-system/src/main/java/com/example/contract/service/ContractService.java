@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface ContractService{
@@ -23,7 +24,15 @@ public interface ContractService{
     //---------分页用------------------
     Page<Contract> getAllContracts(Pageable pageable);
     //分页 + 筛选条件：按契约种类
-    Page<Contract> getContractsByType(String selectedType,Pageable pageable);
+    //Page<Contract> getContractsByType(String selectedType,Pageable pageable);
+    //多条件+分页查询
+    Page<Contract> searchContracts(String type,
+                                   String name,
+                                   LocalDate startForm,
+                                   LocalDate endTo,
+                                   Pageable pageable);
+
+
     //根據契約 ID 查詢單一契約資料（用於詳細畫面）
     Contract  getContractById(Integer id);
     //新增加契约数据

@@ -9,10 +9,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -22,6 +25,9 @@ public class ContractController {
 
     @GetMapping("/contracts")
     public String listContracts(@RequestParam(required = false)String type,//从URL获取筛选条件，可为Null
+                                @RequestParam(required = false)String name,//契约者名，部分一致，可为空
+                                @RequestParam(required = false)@DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate startFrom,//开始日
+                                @RequestParam(required = false)@DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate endTo,//开始日
                                 @RequestParam(defaultValue = "0")int page,//从URL获取页码，默认为0，/contracts?page=0 显示第一页
                                 Model model){
 
@@ -35,13 +41,14 @@ public class ContractController {
         //Pageable 会被传到 Repository → Spring Data JPA生成类似 SQL：
         Pageable pageable = PageRequest.of(page,pageSize, Sort.by("id").ascending());
 
-        //4.调用service的分页查询
-        Page<Contract> contractPage = contractService.getContractsByType(selectedType,pageable);
+        //4.调用service的分页查询(多条件分页查询的service方法)
+        Page<Contract> contractPage =
+                contractService.searchContracts(selectedType,name,startFrom,endTo,pageable);
 
         //当前页大于总总页数时，回到最后一页
         if(contractPage.getTotalPages()>0 && page>=contractPage.getTotalPages()){
             pageable =PageRequest.of(contractPage.getTotalPages()-1,pageSize,Sort.by("id").ascending());
-            contractPage = contractService.getContractsByType(selectedType,pageable);
+            contractPage = contractService.searchContracts(selectedType,name,startFrom,endTo,pageable);
         }
 
         //6.视图需要的内容
@@ -51,8 +58,11 @@ public class ContractController {
         model.addAttribute("currentPage",contractPage.getNumber());
         //6.3 总页数
         model.addAttribute("totalPages",contractPage.getTotalPages());
-        //6.4 对选择类型做保存
+        //6.4 回显用，把所有的查询条件放回页面
         model.addAttribute("selectedType",selectedType);
+        model.addAttribute("searchName",name);
+        model.addAttribute("searchStart",startFrom);
+        model.addAttribute("searchEnd",endTo);
 
         //7.返回契约一览画面
         return "contract_list";
