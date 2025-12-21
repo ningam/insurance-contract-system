@@ -53,11 +53,11 @@ public class ContractServiceImpl implements ContractService{
             if(name != null && !name.isBlank()){
                 predicates.add(cb.like(root.get("contractName"),"%" + name + "%"));
             }
-            //=====条件3：契约开始日
+            //=====条件3：契约开始日(检索开始日期之后的数据contract_star_date >= startForm)
             if(startForm != null){
                 predicates.add(cb.greaterThanOrEqualTo(root.get("contractStarDate"),startForm));
             }
-            //=====条件4：契约结束日
+            //=====条件4：契约结束日(检索终了日期之前的数据)
             if(endTo != null){
                 predicates.add(cb.lessThanOrEqualTo(root.get("contractEndDate"),endTo));
             }

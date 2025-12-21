@@ -45,7 +45,7 @@ public class ContractController {
         Page<Contract> contractPage =
                 contractService.searchContracts(selectedType,name,startFrom,endTo,pageable);
 
-        //当前页大于总总页数时，回到最后一页
+        //当前页大于总总页数时(如在地址栏强行修改page=999...)，回到最后一页
         if(contractPage.getTotalPages()>0 && page>=contractPage.getTotalPages()){
             pageable =PageRequest.of(contractPage.getTotalPages()-1,pageSize,Sort.by("id").ascending());
             contractPage = contractService.searchContracts(selectedType,name,startFrom,endTo,pageable);
